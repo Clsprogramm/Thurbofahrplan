@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Thurbo Fahrplan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Inoffizielle Fahrplan-App für Thurbo-Züge mit Live-Daten von opentransportdata.swiss">
+<meta name="theme-color" content="#0b4f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fahrplan Ost">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1c20);--ink:light-dark(#11262b,#eef5f4);--mute:light-dark(#53686d,#9db3b5);--line:light-dark(#dfe6e5,#22383d);--soft:light-dark(#eef3f1,#152a2f);--lake:light-dark(#0b4f5c,#7fd0d3);--deep:#0b4f5c;--red:light-dark(#c9281c,#ff8272);--ok:light-dark(#2b7038,#86cf8e);--sun:#f3b63f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Albert Sans",-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.01em}h3{font-size:18px;font-weight:700}
+.w{max-width:760px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+.mute{color:var(--mute)}.sm{font-size:14px}.red{color:var(--red)}.ok{color:var(--ok)}[hidden]{display:none!important}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;background:var(--deep);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.field{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:16px}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hero{position:relative;background:var(--sky1,#86c7cf);color:#fff;overflow:hidden;padding-top:env(safe-area-inset-top)}
+#hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+#hero .w{position:relative;min-height:296px;display:flex;flex-direction:column}
+#hero .top{padding-top:14px;min-height:58px;font-weight:700;color:#0c3037}
+#hero.night .top{color:#fff}
+#logo{height:26px;max-width:130px;object-fit:contain}
+#stBtn{margin-top:auto;padding:0 0 18px;width:100%;color:#fff;display:flex;align-items:flex-end;gap:12px}
+#stBtn b{display:block;font-size:clamp(32px,9vw,46px);line-height:1.04;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+#stBtn small{font-size:15px;font-weight:500;opacity:.95}
+.round{width:48px;height:48px;border-radius:50%;background:#fff;color:#0b4f5c;display:grid;place-items:center;flex:none}
+.round.on .ic{fill:var(--sun);stroke:#b97b00}
+.train{animation:go 26s linear infinite}
+@keyframes go{from{transform:translateX(-430px)}to{transform:translateX(860px)}}
+</style>
+<header id="hero">
+<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="s1" stop-color="#7cc3d1"/><stop offset="1" id="s2" stop-color="#f7ddb0"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f98a3"/><stop offset="1" stop-color="#15697a"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#gs)"/>
+<circle id="sun" cx="306" cy="66" r="21" fill="#fff3cf"/>
+<path d="M-10 134 40 112 74 121 118 88 136 97 160 66 178 84 196 78 232 110 270 96 318 122 356 108 410 130V170H-10Z" fill="#7ba4b5"/>
+<path d="M118 88 136 97 160 66 178 84 196 78 214 94 196 92 184 101 170 88 154 104 140 100Z" fill="#fff" opacity=".9"/>
+<path d="M-10 142C50 120 90 140 150 131S280 118 410 140V170H-10Z" fill="#4f8793"/>
+<rect y="150" width="400" height="62" fill="url(#gl)"/>
+<path d="M20 166h56M112 160h34M210 170h72M300 161h50M150 180h44M40 186h30" stroke="#a5d6d6" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+<g><path d="M262 141 262 162 246 162Z" fill="#fff"/><path d="M265 146 265 162 275 162Z" fill="#f2d9a8"/><path d="M243 164h36l-6 6h-24Z" fill="#c9281c"/></g>
+<path d="M-10 196C40 182 96 186 150 194S300 202 410 184V300H-10Z" fill="#5b8f4d"/>
+<g id="trees"></g>
+<rect x="-10" y="222" width="420" height="5" fill="#5c5148"/><rect x="-10" y="219" width="420" height="2" fill="#c8d0cf"/>
+<g class="train"><g id="car"></g></g>
+<path d="M-10 228C80 222 200 230 410 224V300H-10Z" fill="#0b4f5c"/>
+</svg>
+<div class="w"><div class="row top"><img id="logo" alt="" hidden><span id="brand" class="grow">Thurbo Fahrplan</span><span id="clock"></span></div>
+<div class="row" style="margin-top:auto;align-items:flex-end;padding-bottom:16px"><button id="stBtn" style="margin:0;padding:0" class="grow" aria-label="Bahnhof wechseln"><span><small id="stSub">Abfahrt ab</small><b id="stName"></b></span></button>
+<button class="round" id="favBtn" aria-label="Als Favorit merken"><svg class="ic"><use href="#i-star"/></svg></button><button class="round" id="srchBtn" aria-label="Bahnhof suchen"><svg class="ic"><use href="#i-search"/></svg></button></div></div>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.500 4.400 1 6.200L12 17.300 6.500 20.300l1-6.200L3 9.700l6.200-.9Z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 8.500h4M7 12.500h4M15 8.500h2M15 12.500h2M8 21h8"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 10.500h14M9 14h.1M15 14h.1M8 17l-3 4M16 17l3 4"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="5.500" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.500 5.500H15a3.250 3.250 0 0 1 0 6.500H9a3.250 3.250 0 0 0 0 6.500h6.500"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.800 20h18.400ZM12 10v4.500M12 17.300v.1"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 4v16M8 20l-4-4M8 20l4-4M16 20V4M16 4l-4 4M16 4l4 4"/></symbol>
+<symbol id="i-tool" viewBox="0 0 24 24"><path d="M4 20h16M7 20l3-14h4l3 14M8.500 14h7M9.300 10h5.400"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.500" r="1.700"/><path d="m8 21 3-6-1-5 3-2 2 3 3 1M10 10l-3 2v3M11 15l3 2 1 4"/></symbol>
+<symbol id="i-velo" viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.800"/><circle cx="18" cy="16" r="3.800"/><path d="m6 16 4-7h5l3 7M10 9l3 7h-7M15 9l1-3h2M8.500 7h3"/></symbol>
+<symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="10" cy="4" r="1.700"/><path d="M10 7.500v6h6l2.500 6M10 10h4.500M7.500 11.500a5 5 0 1 0 7 6"/></symbol>
+</svg>
+<style>
+.bar{display:flex;gap:8px;overflow-x:auto;padding-block:14px 6px;scrollbar-width:none}.bar>*{flex:none}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--soft);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--deep);color:#fff}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;margin-block:10px;font-size:15px}.note.bad{background:light-dark(#fbe7e3,#3a1a17)}
+.note button{font-weight:700;text-decoration:underline;min-height:32px}
+.dep{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:78px;padding-block:12px;border-bottom:1px solid var(--line)}
+.dep .t{font-size:25px;font-weight:800;line-height:1.05;letter-spacing:-.02em}.dep .d{font-size:14px;font-weight:700;display:block;letter-spacing:0;margin-top:3px}
+.dep .to{font-size:19px;font-weight:700;line-height:1.2}
+.dep .via{font-size:14px;color:var(--mute)}
+.bdg{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:25px;padding:0 8px;border-radius:6px;color:#fff;font-weight:800;font-size:15px;white-space:nowrap}
+.gl{min-width:46px;text-align:center;border:2px solid var(--ink);border-radius:8px;padding:2px 6px 4px;font-weight:800;font-size:20px;line-height:1.1}.gl small{display:block;font-size:13px;font-weight:500}
+.gl.ch{border-color:var(--red);color:var(--red)}
+.cx .t,.cx .to{text-decoration:line-through;text-decoration-thickness:2px;opacity:.6}
+.occ{display:inline-flex;gap:2px;vertical-align:-1px;margin-left:6px}.occ i{width:7px;height:11px;border-radius:3px 3px 1px 1px;background:var(--line)}.occ i.f{background:var(--lake)}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;font-size:14px;color:var(--mute)}
+.sk{height:78px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,transparent,var(--soft),transparent);animation:p 1.3s infinite}@keyframes p{50%{opacity:.3}}
+</style>
+<main class="w">
+<section id="v-dep"><div class="bar" id="depBar"></div><div id="depMsg"></div><div id="depList"></div>
+<div class="row" style="margin-top:16px"><button class="btn alt" id="later">Spätere Züge</button><span class="sm mute" id="upd" role="status"></span></div></section>
+<style>
+#v-con h2,#v-sx h2,#v-set h2{margin-top:22px;margin-bottom:14px}
+.od{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:center;margin-bottom:10px}
+.od>div{display:grid;gap:8px}.od button.field{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}.od button.field span{color:var(--mute);font-weight:500;font-size:14px;width:36px}
+.trip{border-bottom:1px solid var(--line);padding-block:16px}.trip .big{font-size:23px;font-weight:800;letter-spacing:-.02em}
+.leg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;width:100%;padding:10px 0 6px;align-items:center}.leg .r{grid-column:2;font-size:15px}
+.sit{border-bottom:1px solid var(--line);padding-block:14px}.sit summary{list-style:none;display:flex;gap:12px;cursor:pointer;min-height:44px}.sit summary::-webkit-details-marker{display:none}.sit p{margin:8px 0 0 36px;font-size:15px;overflow-wrap:anywhere}
+label.l{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+.tst{font-size:14px;margin-top:6px;min-height:20px}
+</style>
+<section id="v-con" hidden><h2>Verbindung suchen</h2><div class="od"><div><button class="field" id="cFrom"></button><button class="field" id="cTo"></button></div><button class="round" style="background:var(--soft);color:var(--ink)" id="cSwap" aria-label="Von und nach tauschen"><svg class="ic"><use href="#i-swap"/></svg></button></div>
+<div class="row" style="flex-wrap:wrap;gap:8px"><select class="field" id="cType" style="width:auto" aria-label="Abfahrt oder Ankunft"><option value="dep">Abfahrt</option><option value="arr">Ankunft</option></select><input class="field grow" id="cWhen" type="datetime-local" style="flex-basis:190px" aria-label="Datum und Zeit"></div>
+<div class="row" style="margin-top:10px"><button class="btn grow" id="cGo">Suchen</button><button class="btn alt" id="cFav" aria-label="Strecke merken"><svg class="ic"><use href="#i-star"/></svg></button></div><div class="bar" id="cFavs"></div><div id="cOut"></div></section>
+<section id="v-sx" hidden><h2>Störungen und Bauarbeiten</h2><div class="bar" id="sxBar" style="padding-top:0"></div><div id="sxOut"></div></section>
+<section id="v-set" hidden><h2>Einstellungen</h2>
+<h3>Schlüssel für die Live-Daten</h3><p class="sm mute" style="margin-top:4px">Von opentransportdata.swiss. Sie bleiben nur auf diesem Gerät. Derselbe Schlüssel gilt oft für alle drei Dienste, dann reicht das erste Feld.</p><p id="keySrc" class="sm ok"></p>
+<div id="keys"></div>
+<label class="l" for="kWorker">Worker-Adresse für Formationen (nur falls direkt blockiert)</label><input class="field" id="kWorker" type="url" autocomplete="off" placeholder="https://…workers.dev">
+<div class="row" style="margin-top:14px"><button class="btn" id="kSave">Speichern</button><button class="btn alt" id="kTest">Verbindung testen</button></div>
+<h3 style="margin-top:30px">Originallogo</h3><p class="sm mute" style="margin-top:4px">Wähle eine Logodatei von deinem Gerät. Sie erscheint oben links und wird nirgends hochgeladen.</p>
+<div class="row" style="margin-top:10px;flex-wrap:wrap"><input type="file" id="logoIn" accept="image/svg+xml,image/png,image/jpeg,image/webp" style="max-width:100%;min-height:44px"><button class="btn alt" id="logoDel">Entfernen</button></div>
+<h3 style="margin-top:30px">Betreibernummer von Thurbo</h3><p class="sm mute" style="margin-top:4px">Damit erkennt die App Thurbo-Züge. Die Nummer eines Zuges steht in seinem Detail unter «Betreiber».</p><input class="field" id="opNr" inputmode="numeric" style="max-width:140px;margin-top:8px" aria-label="Betreibernummer">
+<p class="sm mute" style="margin-top:30px">Inoffizielle App, nicht von Thurbo oder SBB. Daten: opentransportdata.swiss (OJP 2.0, SIRI-SX, Train Formation Service). Die Linienfarben sind selbst gewählt.</p></section>
+</main>
+<style>
+#tabs{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+#tabs div{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#tabs button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;color:var(--mute);text-align:center}#tabs button[aria-current=page]{color:var(--lake)}#tabs [aria-current=page] .ic{stroke-width:2.600}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.sh{background:var(--deep);color:#fff;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:18px;position:sticky;top:0;z-index:2}
+.sh .round{width:44px;height:44px}
+.pearl{position:relative;list-style:none;margin:18px 0 0;padding:0}
+.pearl li{display:grid;grid-template-columns:62px 26px minmax(0,1fr) auto;gap:8px;min-height:58px;position:relative}
+.pearl li::before{content:"";position:absolute;left:80px;top:12px;bottom:-12px;width:6px;background:var(--line)}.pearl li:last-of-type::before{display:none}
+.pearl li.done::before{background:var(--lc)}
+.pearl .dot{width:18px;height:18px;border-radius:50%;border:4px solid var(--lc);background:var(--bg);margin:3px 0 0 4px;position:relative;z-index:1}.pearl li.here .dot{background:var(--sun)}
+.pearl .tm{font-weight:700;font-size:16px;line-height:1.3;text-align:right}.pearl .tm small{display:block;font-size:14px}
+.pearl .nm{font-size:17px;font-weight:600;line-height:1.3}.pearl li.here .nm{font-weight:800}.pearl .done .nm{color:var(--mute)}
+#pos{position:absolute;left:68px;width:30px;height:30px;margin-top:-3px;border-radius:9px;background:var(--red);display:grid;place-items:center;z-index:2;transition:top 1s linear;box-shadow:0 0 0 4px var(--bg)}#pos svg{width:18px;height:18px;stroke:light-dark(#fff,#2b0a06)}
+.wag{display:flex;gap:4px;overflow-x:auto;padding:14px 0 8px}.wag>div{flex:none;width:76px;text-align:center;font-size:13px}.wag .sec{height:22px;font-weight:800;font-size:15px}
+.wag .box{height:50px;border-radius:6px;background:var(--soft);border:2px solid var(--ink);font-weight:800;font-size:18px;display:grid;place-items:center;margin-bottom:4px}.wag .k1 .box{border-top:9px solid var(--sun)}.wag .k12 .box{background:linear-gradient(90deg,var(--sun) 50%,var(--soft) 50%);color:var(--ink)}.wag .shut{opacity:.4}
+.wag .ic{width:19px;height:19px}
+.pick{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border-bottom:1px solid var(--line);font-size:17px;font-weight:600}.pick code{font:600 14px/1 inherit;color:var(--mute);margin-left:auto}
+</style>
+<nav id="tabs"><div></div></nav>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" hidden></div>
+<script>
+const DIDOK_TXT = `BROS|Bad Ragaz Ost|SG
+RAMS|Ramsen Schaltposten|AR
+GIB|Gibswil|ZH
+FI|Fischenthal|ZH
+STG|Steg|ZH
+SGBF|St. Gallen Bruggen Funkraum|SG
+SGGT|St. Gallen Galgentobel|SG
+SG|St. Gallen|SG
+WKFU|St. Gallen Winkeln FU|SG
+MORO|Mörschwil Ost|SG
+SGFW|St. Gallen St. Fiden West|SG
+SGGU|St. Gallen Guggeien|SG
+SGWI|St. Gallen Winkeln|SG
+SGBR|St. Gallen Bruggen|SG
+SGF|St. Gallen St. Fiden|SG
+GSSE|Gossau SG Ost|SG
+BMA|Bauma|ZH
+GSS|Gossau SG|SG
+EKS|Ebnat-Kappel Süd|SG
+GSSO|Gossau-Sommerau (Agl)|SG
+SAM|Samstagern|ZH
+SGFN|St. Gallen St. Fiden Nord|SG
+BUDZ|Burgau Deponie ZAB (Agl)|SG
+ARN|Arnegg|SG
+WL|Wald ZH|ZH
+DTFS|Dietfurt Süd|SG
+DTF|Dietfurt|SG
+BUET|Bütschwil|SG
+FLA|Flawil|SG
+BUES|Bütschwil Süd|SG
+SD|Saland|ZH
+RESW|Reggenschwil|SG
+BAZZ|Bazenheid ZAB (Agl)|SG
+LUET|Lütisburg|SG
+BAZ|Bazenheid|SG
+GRF|Grüenfeld|ZH
+CH|Chur|GR
+CHW|Chur West (Gleisende)|GR
+HINW|Hinwil Nordwest|ZH
+WILFW|Wil (FF-Wil Bahn)|SG
+UZWS|Uzwil Süd|SG
+WIL|Wil SG|SG
+WIGB|Wil Güterbahnhof|SG
+WILA|Wila|ZH
+WILB|Wil Bergholz|SG
+WIWE|Wil West|TG
+ESL|Eschlikon TG|TG
+BRO|Bronschhofen|SG
+REST|Reggenschwil Steinachtobel|SG
+HI|Hinwil|ZH
+UZW|Uzwil|SG
+WNOR|Wil Nord|TG
+HPT|Hauptwil|TG
+WISD|Wil Süd|TG
+WILO|Wil Ost|TG
+AHAU|Altishausen|TG
+BROA|Bronschhofen AMP|SG
+ALG|Algetshausen-Henau|SG
+BERG|Berg|TG
+KN|Kempten|ZH
+BRAA|Bronschhofen AMP (Agl)|SG
+TU|Turbenthal|ZH
+SIR|Sirnach|TG
+KHFN|Kehlhof Nord|TG
+PFZ|Pfäffikon ZH|ZH
+GUN|Guntershausen|TG
+BTW|Bettwiesen|TG
+SHAU|Siegershausen|TG
+WITZ|Witzberg (Agl)|ZH
+USTN|Uster Nord|ZH
+WZSE|Wetzikon Schöneich (Dsta)|ZH
+MOER|Mörschwil|SG
+SCHZ|Schwarzenbach SG|SG
+ZIZS|Zizers SBB|GR
+TAEN|Tägerschen|TG
+WZ|Wetzikon ZH|ZH
+FET|Fehraltorf|ZH
+RMZ|Rämismühle-Zell|ZH
+BGH|Burghalden|ZH
+FETI|Fehraltorf Industrie|ZH
+RNO|Rikon Ost|ZH
+AD|Aadorf|TG
+FILD|Filderen (Agl)|ZH
+BON|Bonstetten-Wettswil|ZH
+LQ|Landquart|GR
+LQGV|Landquart Güterverkehr|GR
+BWL|Birrwil|AG
+BW|Beinwil am See|AG
+IL|Illnau|ZH
+TD|Tann-Dürnten|ZH
+SBG|Sihlbrugg|ZH
+RN|Rikon|ZH
+TOA|Tobel-Affeltrangen|TG
+EF|Effretikon|ZH
+BUB|Bubikon|ZH
+FUWEF|Effretikon fUW|ZH
+LENG|Lengwil|TG
+KHF|Kehlhof|TG
+EL|Elgg|ZH
+BZS|Bischofszell Stadt|TG
+MAE|Märwil|TG
+AAT|Aathal|ZH
+MF|Maienfeld|GR
+BRAG|Bad Ragaz|SG
+LENG01|Lengwil SBB|TG
+MORM|Mörschwil Meggenhuus|SG
+ASPW|Aspwald (Jona)|SG
+SNT|Schneit|ZH
+HED|Hedingen|ZH
+AF|Affoltern am Albis|ZH
+KOL|Kollbrunn|ZH
+HURO|Hürlistein Ost|ZH
+GOLM|Goldach MOAG (Agl)|SG
+HOT|Horchental|SG
+OPP|Oppikon|TG
+MOAG|Mischgutwerk Ost (Agl)|SG
+BIR|Birmensdorf ZH|ZH
+MELS|Mels|SG
+SCHK|Schottikon|ZH
+SIT|Sitterdorf|TG
+SAKH|Sargans Kabelhaus|SG
+SASL|Sargans Schleife (Verzw)|SG
+SKY|Sennhof-Kyburg|ZH
+HGO|Horgen Oberdorf|ZH
+BONI|Boniswil|AG
+RUE|Rüti ZH|ZH
+SANO|Sargans Nord|SG
+SA|Sargans|SG
+SAGS|Sargans Süd|SG
+SAOS|Sargans Ost|SG
+BIRI|Birmensdorf Industrie|ZH
+TRUE|Trübbach Süd|SG
+BOWN|Boniswil Nord (Km-Sprung)|AG
+BZN|Bischofszell Nord|TG
+ZIXE|Zürich Equinix (Switzerland)AG|AG
+TRUB|Trübbach|SG
+RAET|Räterschen|ZH
+TAOW|Tanklager Oberhasli (Gleisend)|ZH
+HURW|Hürlistein West|ZH
+BOWS|Boniswil Süd|AG
+OUST|Oberuster|ZH
+HD|Hallwil|AG
+RIK|Rickenbach-Attikon|ZH
+NGR|Neugrüt (Verzw)|SG
+WD|Wiesendangen|ZH
+KAB|Kaltbrunn|SG
+KE|Kemptthal|ZH
+TWGS|Thalwil Güterschuppen|ZH
+WEI|Weite|SG
+WSEE|Winterthur Seen|ZH
+GOLW|Goldach West|SG
+UST|Uster|ZH
+TAOH|Tanklager Oberhasli|ZH
+KHFW|Kehlhof West|TG
+DIH|Dinhard|ZH
+OWTP|Oberwinterthur SA Pünten|ZH
+BRSL|Brüttisellen (Km-Sprung)|ZH
+MREN|Mören (Vzw)|ZH
+SCHO|Schöfflisdorf-Oberweningen|ZH
+KRB|Kreuzlingen Bernrain|TG
+WHE|Winterthur Hegi|ZH
+MTM|Mettmenstetten|ZH
+ORDD|Oberrieden Dorf|ZH
+MI|Muri AG|AG
+SEV|Sevelen|SG
+WSSI|Wallisellen Siemens|ZH
+BNZ|Benzenschwil|AG
+WWAL|Winterthur Wallrüti|ZH
+OWTU|Oberwinterthur Unterhaltanlage|ZH
+OWT|Oberwinterthur|ZH
+OWTO|Oberwinterthur Ost|ZH
+KRA|Kradolf|TG
+URDW|Urdorf Weihermatt|ZH
+HGGS|Horgen Güterschuppen|ZH
+ZAF|Zürich Affoltern|ZH
+TOES|Tössmühle Süd (Vzw)|ZH
+SEU|Seuzach|ZH
+BSDO|Bassersdorf Ost (Vzw)|ZH
+BSD|Bassersdorf|ZH
+REUT|Reutlingen|ZH
+KABK|Kaltbrunn Kabelkabine|SG
+NWD|Niederweningen Dorf|ZH
+WGR|Winterthur Grüze|ZH
+BUTG|Buchs SG Technikgebäude|SG
+RAEF|Räfis-Burgerau|SG
+ZOET|Zürich Oerlikon Technikgebäude|ZH
+STMR|Steinmaur|ZH
+ZGUB|Zürich Gubrist|ZH
+AWFE|Amriswil Felwis|TG
+WTOM|Winterthur Tössmühle|ZH
+ZOEO|Zürich Oerlikon Perron Unt Ost|ZH
+ZOEM|Zürich Oerlikon Unt Mitte|ZH
+ZOEP|Zürich Oerlikon Pumpstation|ZH
+SEIN|Seon Industrieanlagen|AG
+MIFSS|Muri fakultative Schutzstrecke|AG
+NAEN|Nänikon-Greifensee|ZH
+SLG|Sulgen|TG
+BUZE|Buchs SG Zement|SG
+ERL|Erlen|TG
+SENO|Seon Nord|AG
+TOEM|Tössmühle|ZH
+GOL|Goldach|SG
+BU|Buchs SG|SG
+ERSR|Erlen Stadler Rail|TG
+BURB|Buchs SG RB|SG
+KL|Kloten|ZH
+SE|Seon|AG
+BOS|Boswil-Bünzen|AG
+TLH|Thalheim-Altikon|ZH
+DTLN|Dietlikon Nord (Vzw)|ZH
+RZGX|Rafz Grenze|ZH
+MUEH|Mühlau|AG
+DTL|Dietlikon|ZH
+NWGE|Niederweningen (Gleisende)|ZH
+NW|Niederweningen|ZH
+MBGO|Mülberg Ost|ZH
+BNG|Bussnang|TG
+OA|Oberaach|TG
+LANT|Lantig (B)|ZH
+TOST|Tössmühle Ost|ZH
+TOSB|Tössmühle Steigbach (Vzw)|ZH
+SCWE|Schwerzenbach ZH|ZH
+WPOS|Winterthur Post|ZH
+TAOO|Tanklager O'fingen (Gleisende)|ZH
+REFU|Umrichterwerk Regensdorf|ZH
+URD|Urdorf|ZH
+ZSEB|Zürich Seebach|ZH
+ZOER|Zürich Oerlikon|ZH
+WFOE|Winterthur Försterhaus|ZH
+LOTS|Lottstetten Süd|ZH
+MBGW|Mülberg West|ZH
+REG|Regensdorf-Watt|ZH
+FMS|Flums|SG
+WEIA|Winterthur Eichliacker (Vzw)|ZH
+HAG|Haag-Gams|SG
+KLB|Kloten Balsberg|ZH
+DUE|Dübendorf|ZH
+BGL|Bürglen TG|TG
+WSFU|Wallisellen Furt (Vzw)|ZH
+WNO|Winterthur Nord|ZH
+W|Winterthur|ZH
+WWY|Winterthur Wylandbrücke (Vzw)|ZH
+EW|Etzwilen|TG
+ZOEB|Zürich Oerlikon Bahnmeistergeb|ZH
+DIET|Dietwil|AG
+AW|Amriswil|TG
+ZSEU|Zürich Seebach Frequenz UW|ZH
+LZSR|Luzern Schulungsräume|AG
+SAS|Salez-Sennwald|SG
+TAO|Tanklager Otelfingen|ZH
+KNO|Knonau|ZH
+OPS|Opfikon Süd|ZH
+WTOE|Winterthur Töss|ZH
+TW|Thalwil|ZH
+TWW|Thalwil West Schaltposten|ZH
+HGT|Henggart|ZH
+RT|Riet (Verzw)|ZH
+STM|Stammheim|ZH
+SHT3|Schaffhausen TK03|SH
+WSGZ|Wallisellen Glattzentrum|ZH
+RUES|Rüschlikon|ZH
+WALS|Waltenschwil|AG
+DAET|Dättwil|AG
+STET|Stettbach|ZH
+GLB|Glattbrugg|ZH
+ZFOC|Zürich Flughafen T36 OfficCen|ZH
+GBDF|Glattbrugg (Df)|ZH
+WS|Wallisellen|ZH
+WWUQ|Winterthur West Unterquerung|ZH
+OGL|Oberglatt ZH|ZH
+WSBA|Wallisellen Belair (Vzw)|ZH
+TALR|Tankanlage Rümlang|ZH
+ALT|Altstätten SG|SG
+RUEM|Rümlang|ZH
+TIEF|Tiefenwinkel (Verzw)|SG
+WF|Weinfelden|TG
+TAFR|Tanklager Frevlig|ZH
+DI|Dielsdorf|ZH
+GOLO|Goldach Ost|SG
+BGLW|Bürglen West|TG
+WFS|Weinfelden Süd|TG
+MOLS|Mols|SG
+OSS|Ossingen|ZH
+BUE|Bülach|ZH
+ZAUB|Zürich Aubrugg (Vzw)|ZH
+OP|Opfikon|ZH
+MG|Murg|SG
+NGIC|Niederglatt ICF|ZH
+OF|Otelfingen|ZH
+SCHN|Schlattingen|TG
+WAL|Walenstadt|SG
+UNT|Unterterzen|SG
+FB|Feldbach|ZH
+UNTO|Unterterzen Ost|SG
+RTH|Rüthi SG|SG
+UER|Uerikon|ZH
+WIN|Winkel am Zürichsee|ZH
+JO|Jona|SG
+HET|Hettlingen|ZH
+JONN|Jona Nord|SG
+ZB|Ziegelbrücke|SG
+ZWIP|Zürich Wipkingen|ZH
+ORD|Oberrieden|ZH
+NG|Niederglatt ZH|ZH
+BUD|Buchs-Dällikon|ZH
+KIL|Kilchberg ZH|ZH
+OFI|Otelfingen Industrie|ZH
+NIE|Niederhasli|ZH
+RZ|Rafz|ZH
+EMB|Embrach-Rorbas|ZH
+HERL|Herrliberg-Feldmeilen|ZH
+GEXI|Gexi|AG
+DOT|Dottikon-Dintikon|AG
+WO|Wohlen AG|AG
+MGWE|Murg West|SG
+NISO|Nidelbad Südost (Sptr)|ZH
+BUDI|Buchs-Dällikon Industrie|ZH
+BUHW|Buchs-Dällikon Hofwisen(Verzw)|ZH
+ISL|Islikon|TG
+FEWA|Feldmeilen Wendeanlage|ZH
+OFR|Otelfingen Golfpark|ZH
+WWUE|Winterthur Wülflingen|ZH
+SCAE|Schänis|SG
+ORT|Oberriet SG|SG
+WUER|Würenlos|AG
+ML|Meilen|ZH
+ZUBZ|Zürich Betriebszentrale|ZH
+GRFL|Grünfels|SG
+MAEN|Männedorf|ZH
+KPT|Kempraten|SG
+RSWE|Rorschach West|TG
+OTH|Othmarsingen|AG
+HDK|Hendschiken|AG
+ERLB|Erlenbach ZH|ZH
+MAER|Märstetten|TG
+NHGX|Neuhausen Grenze Altenburg|SH
+KGO|Küsnacht Goldbach|ZH
+EZ|Eschenz|TG
+KRTK|Kreuzlingen Telecom|TG
+ZUWA|Zürich Wasserwerkstr 12 I-BU-O|ZH
+BNK|Benken SG|SG
+TAEM|Tägerwilen Dorf|TG
+BRGG|Brunegg|AG
+MAEG|Mägenwil|AG
+FISH|Fischerhölzli|SH
+RUFI|Rufibach|SG
+ZK|Zollikon|ZH
+KUES|Küsnacht ZH|ZH
+VMGI|Villmergen Industrie|AG
+STKT|St. Katharinental|TG
+STAE|Stäfa|ZH
+DOTU|Dottikon Umspannanlage|AG
+MTL|Marthalen|ZH
+UET|Uetikon|ZH
+BLU|Blumenau|SG
+SRBO|Schaffhausen RB Ost (Ende SBB)|SH
+RSST|Rorschach Stadt|SG
+STR|Stein am Rhein|SH
+ZFH|Zürich Flughafen|ZH
+DSH|Diessenhofen|TG
+RNOS|Rapperswil Nordost|SG
+PFU|Pfungen|ZH
+ZBDZ|Zürich BDZ Kohlendreieck|ZH
+STKW|St. Katharinental West|TG
+MAM|Mammern|TG
+MTLN|Marthalen Nord|ZH
+MUEL|Müllheim-Wigoltingen|TG
+RWOS|Rapperswil Ost|SG
+UZ|Uznach|SG
+SHNO|Schaffhausen Nord|SH
+GF|Glattfelden|ZH
+ZFRI|Zürich Friesenberg Alcatel|ZH
+AU|Au ZH|ZH
+RWWE|Rapperswil West|SG
+REB|Rebstein-Marbach|SG
+GUET|Güttingen|TG
+ZSTH|Zürich Stadelhofen|ZH
+BOL|Bollingen|SG
+ZWOL|Zürich Wollishofen|ZH
+SHGR|Schaffhausen GB R|SH
+ALN|Altnau|TG
+ZHBB|Zürich Herdern Bremsblock|ZH
+ZUAF|Zürich Unterhaltsanlage DepotF|ZH
+ZZOP|Zürich Zollstrasse Parkhaus|ZH
+ZOLL|Zürich Zollstrasse|ZH
+ZMUT|Zürich HB Museumsbahnhof West|ZH
+ZLOW|Zürich HB Löwenstrasse West|ZH
+ZHN1|Zürich HB Nordtrakt 1.UG TC|ZH
+ZHN|Zürich HB Nordtrakt|ZH
+ZHNU|Zürich NT Ueberwachungszentral|ZH
+ZHN4|Zürich HB Nordtrakt 4.UG TC|ZH
+ZHS|Zürich HB Südtrakt|ZH
+ZSIP|Zürich Sihlpost|ZH
+ZASC|Zürich Altstetten Connex|ZH
+ZGES|Zürich HB Passage Gessnerallee|ZH
+ZKDE|Zürich Kohlendreieck|ZH
+ZLOO|Zürich HB Löwenstrasse Ost|ZH
+ZST1|Zürich Stadelhofen TC-Raum 1|ZH
+ZEN|Zürich Enge|ZH
+HGHI|Horgen Hirsacher|ZH
+ZLST|Zürich Langstrasse|ZH
+SHGE|Schaffhausen GB E|SH
+FT|Feuerthalen|ZH
+LAN|Langwiesen|ZH
+HG|Horgen|ZH
+RWNO|Rapperswil Nord|SG
+RW|Rapperswil SG|SG
+ZLET|Zürich Letten|ZH
+WAE|Wädenswil|ZH
+NHGR|Neuhausen Grenze DB|SH
+WIS|Wildegg Süd|AG
+ZSTW|Zürich Zentralstellwerk|ZH
+ZDGL|Zürich Langstr Dienstgebäude|ZH
+ZEUR|Zürich Europaallee|ZH
+ZLEX|Zürich Lexhof|ZH
+ZLK|Zürich LängsKanal (2.UG)|ZH
+ZTB|Zürich Tiefenbrunnen|ZH
+SCME|Schmerikon|SG
+ZSIL|Zürich HB Passage Sihlquai|ZH
+RI|Richterswil|ZH
+ZUE|Zürich HB|ZH
+ZULQ|Zürich Limmatquai Verl. Km-Axe|ZH
+LBSE|Lenzburg Seetal|AG
+SPK|Spitzkehre (Lenzburg)|AG
+ZSWF|Zürich Stellwerk F|ZH
+ZGB|Zürich Cargo|ZH
+LDS|Landschlacht|TG
+LBIN|Lenzburg Industrie|AG
+LB|Lenzburg|AG
+ZLIM|Zürich Limmatstrasse 23/25|ZH
+SINS|Sins|AG
+UTW|Uttwil|TG
+HEBG|Heerbrugg|SG
+ZWIE|Zürich Wiedikon|ZH
+ZVBN|Zürich Vorbahnhof Nord|ZH
+ZVBF|Zürich Vorbahnhof Stellwerk|ZH
+BOT|Bottighofen|TG
+ZVBS|Zürich Vorbahnhof Süd|ZH
+KWL|Kesswil|TG
+AUSG|Au SG|SG
+ZHDB|Zürich Hardbrücke|ZH
+ZVB|Zürich Vorbahnhof|ZH
+ZVDF|Zürich Vorbahnhof (Df)|ZH
+ZUN|Zürich HB Nord|ZH
+ZUAG|Zürich Unterhaltsanlage DepotG|ZH
+ZBLZ|Zürich (BLZ)|ZH
+MSPI|Münsterlingen Spital|TG
+MSCH|Münsterlingen-Scherzingen|TG
+FF|Frauenfeld|TG
+SCHT|Schlatt TG|TG
+ZVBO|Zürich Vorbahnhof Ost|ZH
+ZSNO|Zürich Stadelhofen Nord|ZH
+STKV|Steckborn Ausweiche (Dsta)|TG
+ZGV|Zürich HB Cargo GV|ZH
+SH|Schaffhausen|SH
+STK|Steckborn|TG
+HM|Hüttlingen-Mettendorf|TG
+KURZ|Kurzrickenbach Seepark|TG
+TAEG|Tägerwilen-Gottlieben|TG
+KR|Kreuzlingen|TG
+VILL|Villnachern|AG
+TIV|RBL Tivoli                SYFA|AG
+OI|Oberrüti|AG
+MEDE|Meder (Verzw)|ZH
+BER|Berlingen|TG
+AN|Andelfingen|ZH
+HN|Horn|TG
+NHRH|Neuhausen Rheinfall|SH
+ERM|Ermatingen|TG
+KRH|Kreuzlingen Hafen|TG
+STA|Staad SG|SG
+SMG|St. Margrethen SG|SG
+ZVBW|Zürich Vorbahnhof West|ZH
+STCH|Steinach|SG
+HNAL|Horn Allmend|TG
+ZHW|Zürich Hauptwerkstätte|ZH
+ZHEB|Zürich Herdern Blockstelle|ZH
+ZAFH|Zürich Altstetten Farbhof|ZH
+SHSU|Schaffhausen Süd|SH
+TRIB|Triboltingen|TG
+ERMV|Ermatingen Ausweiche (Dsta)|TG
+MEL|Mellingen|AG
+EGN|Egnach|TG
+ZHER|Zürich Herdern Abstellgruppe|ZH
+ALRH|Altenrhein|SG
+THFU|Thal Fuchsloch|SG
+RCKO|Rheineck Ost|SG
+KLWU|Killwangen-Spreitenbach Uwerk|AG
+RCK|Rheineck|SG
+ARBS|Arbon Seemoosriet|TG
+MANN|Mannenbach-Salenstein|TG
+RHSE|Romanshorn Seewiesen|TG
+RS|Rorschach|SG
+ZASL|Zürich Herdern West Letzibach|ZH
+ZAS|Zürich Altstetten|ZH
+FEL|Felben-Wellhausen|TG
+ARB|Arbon|TG
+RH|Romanshorn|TG
+BIRR|Birr|AG
+RSHF|Rorschach Hafen|SG
+NH|Neuhausen|SH
+MELH|Mellingen Heitersberg|AG
+ZSGB|Zürich Altstetten Schnellgutbf|ZH
+ZASW|Zürich-Alt WestLink Plaza|ZH
+RBLK|RBL Kopf Killwangen|AG
+SPBT|Spreitenbach Tivoli|AG
+ZMUC|Zürich Mülligen CDS|ZH
+BDO|Baden Oberstadt|AG
+ZMUE|Zürich Mülligen|ZH
+DA|Dachsen|ZH
+RBLE|RBL E-Gruppe|AG
+RBLT|RBL Tivoli|AG
+RBL|Zürich RB Limmattal|AG
+RBLW|RBL West|AG
+ZMUS|Zürich HB Museumstrasse|ZH
+HUEW|Hüntwangen-Wil|ZH
+KLW|Killwangen-Spreitenbach|AG
+LOTO|Lottstetten Ost|ZH
+MERX|Merenschwand|AG
+SCHL|Schlieren|ZH
+BDN|Baden Nord|AG
+ZLOE|Zürich HB Löwenstrasse|ZH
+LUPF|Lupfig|AG
+BRF|Birrfeld|AG
+RBLU|RBL U-Gruppe|AG
+EGL|Eglisau|ZH
+RBLP|Zürich RB Limmattal Depot/Bau|ZH
+RBLD|RBL Depot|ZH
+RBLL|RBL L-Gruppe|ZH
+GLZB|Glanzenberg|ZH
+NHOF|Neuenhof|AG
+SLF|Schloss Laufen am Rheinfall|ZH
+RBLR|RBL R-Gruppe|AG
+RBLA|RBL A-Gruppe|ZH
+RBLB|RBL Gleis 115|ZH
+WE|Wettingen|AG
+DT|Dietikon|ZH
+RBLO|RBL Ost|ZH
+RBLZ|RBL Kopf Zürich|ZH
+DTGB|Dietikon Güterbahnhof|ZH
+BD|Baden|AG
+KLWL|Killwangen Lehnenviadukt|AG
+NZ|Niederlenz|AG
+ZWD|Zweidlen|ZH
+KAAG|Kaiserstuhl AG|AG
+WK|Weiach-Kaiserstuhl|ZH
+VILN|Villnachern Neumühli|AG
+VISP|Villnachern Südportal|AG
+WIND|Windisch (B)|AG
+SWAL|Schinznach Wallbach|AG
+WUZW|Würenlingen Zwischenlager(Agl)|AG
+HOBK|Holderbank AG|AG
+WI|Wildegg|AG
+RUEN|Rümikon AG|AG
+BG|Brugg AG|AG
+SBAD|Schinznach Bad|AG
+BGWE|Brugg AG West|AG
+SIG|Siggenthal-Würenlingen|AG
+SIIN|Siggenthal Industrie|AG
+MELN|Mellikon|AG
+RM|Rümikon-Mellikon|AG
+BGOS|Brugg AG Ost|AG
+TGHO|Turgi Höll|AG
+TG|Turgi|AG
+ESFU|Eglisau Frequenzumrichter|ZH
+BEZ|Beznau (Agl)|AG
+REK|Rekingen AG|AG
+ZZ|Bad Zurzach|AG
+RIET|Rietheim|AG
+KBGR|Koblenz Grenze|AG
+DOBE|Döttingen Beznau|AG
+DOE|Döttingen|AG
+KBD|Koblenz Dorf|AG
+KLI|Klingnau|AG
+FE|Felsenau AG|AG
+KB|Koblenz|AG
+KBS|Koblenz Süd|AG
+KBFE|Koblenz Felsenau|AG
+FU|Full|AG
+LEI|Leibstadt|AG`;
+{
+"use strict";
+/* ---------- Helfer ---------- */
+const $ = i => document.getElementById(i), API = "https://api.opentransportdata.swiss";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const get = (k, d) => { try { const v = localStorage.getItem("tf_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const set = (k, v) => { try { localStorage.setItem("tf_" + k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const raw = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const ico = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const F = new Intl.DateTimeFormat("de-CH", {timeZone:"Europe/Zurich", hour:"2-digit", minute:"2-digit"});
+const hm = t => t ? F.format(new Date(t)) : "";
+const FD = new Intl.DateTimeFormat("de-CH", {timeZone:"Europe/Zurich", day:"numeric", month:"numeric", hour:"2-digit", minute:"2-digit"});
+const ymd = t => new Intl.DateTimeFormat("sv-SE", {timeZone:"Europe/Zurich"}).format(new Date(t));
+const local = d => { const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const late = (p, r) => p && r ? Math.round((new Date(r) - new Date(p)) / 6e4) : 0;
+const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9äöüéèà]/g, "");
+const DD = DIDOK_TXT.split("\n").map(l => { const [a, n, k] = l.split("|"); return {a, n, k}; });
+const byName = new Map(DD.map(d => [norm(d.n), d]));
+const abbr = n => byName.get(norm(n))?.a || "";
+
+/* ---------- Schlüssel ---------- */
+const SERVICES = [["ojp", "OJP 2.0 (Fahrplan)"], ["sx", "SIRI-SX (Störungen)"], ["form", "Train Formation Service (Wagen)"]];
+const tw = raw("twci_cfg") || {};
+const shared = {ojp: tw.ojpKey || tw.formKey, sx: tw.sxKey || tw.formKey, form: tw.formKey || raw("zf_key")};
+let KEYS = get("keys", {});
+const key = k => (KEYS[k] || KEYS.ojp || shared[k] || shared.form || "").trim();
+const worker = () => (get("worker", "") || raw("zf_worker") || "").replace(/\/+$/, "");
+const isDemo = () => !key("ojp");
+
+/* ---------- Abfragen ---------- */
+async function otd(path, kind, opt = {}) {
+  const k = key(kind); if (!k) throw new Error("Es fehlt noch ein Schlüssel für diesen Dienst.");
+  let r; try { r = await fetch(API + path, {...opt, headers: {Authorization: "Bearer " + k, ...opt.headers}}); }
+  catch (e) { throw new Error(navigator.onLine === false ? "Du bist offline." : "opentransportdata.swiss ist nicht erreichbar oder blockiert die Abfrage aus dem Browser."); }
+  if (r.status === 401 || r.status === 403) throw new Error("Schlüssel abgelehnt. Ist der Dienst im API-Manager abonniert?");
+  if (r.status === 429) throw new Error("Abfragelimit erreicht. Bitte kurz warten.");
+  if (!r.ok) { const e = new Error("Der Dienst meldet Fehler " + r.status + "."); e.status = r.status; throw e; }
+  return r.text();
+}
+const xml = t => { const d = new DOMParser().parseFromString(t, "application/xml"); if (d.getElementsByTagName("parsererror").length) throw new Error("Antwort des Dienstes ist unlesbar."); return d; };
+const all = (e, n) => e ? [...e.getElementsByTagNameNS("*", n)] : [];
+const one = (e, n) => e ? e.getElementsByTagNameNS("*", n)[0] || null : null;
+const tx = (e, ...p) => { for (const n of p) { e = one(e, n); if (!e) return ""; } return e ? e.textContent.trim() : ""; };
+const de = (e, n) => { const L = all(e, n); const l = x => x.getAttribute("xml:lang") || ""; return ((L.find(x => /^de/i.test(l(x))) || L[0])?.textContent || "").trim(); };
+const ojp = async body => { const now = new Date().toISOString();
+  const d = xml(await otd("/ojp20", "ojp", {method: "POST", headers: {"Content-Type": "application/xml"}, body: `<?xml version="1.0" encoding="UTF-8"?><OJP xmlns="http://www.vdv.de/ojp" xmlns:siri="http://www.siri.org.uk/siri" version="2.0"><OJPRequest><siri:ServiceRequest><siri:ServiceRequestContext><siri:Language>de</siri:Language></siri:ServiceRequestContext><siri:RequestTimestamp>${now}</siri:RequestTimestamp><siri:RequestorRef>ThurboFahrplan_prod</siri:RequestorRef>${body.replace("{NOW}", now)}</siri:ServiceRequest></OJPRequest></OJP>`}));
+  return d; };
+const ts = "<siri:RequestTimestamp>{NOW}</siri:RequestTimestamp>";
+
+/* ---------- OJP lesen ---------- */
+const uic = r => { const m = /sloid:(\d+)/.exec(r || ""); return m ? String(+m[1] < 1e5 ? 8500000 + +m[1] : m[1]) : (/^\d{7}/.exec(r || "") || [""])[0]; };
+const ACC = {PLATFORM_ACCESS_WITHOUT_ASSISTANCE: "Ein- und Ausstieg selbständig möglich", PLATFORM_ACCESS_WITH_ASSISTANCE: "Einstieg mit Hilfe des Personals", PLATFORM_ACCESS_WITH_ASSISTANCE_WHEN_NOTIFIED: "Einstiegshilfe nur mit Voranmeldung"};
+function call(c) {
+  const q = tx(c, "PlannedQuay", "Text"), e = tx(c, "EstimatedQuay", "Text"), A = one(c, "ServiceArrival"), D = one(c, "ServiceDeparture"), occ = {};
+  all(c, "ExpectedDepartureOccupancy").forEach(o => occ[/first/.test(tx(o, "FareClass")) ? 1 : 2] = tx(o, "OccupancyLevel"));
+  return {name: tx(c, "StopPointName", "Text"), id: uic(tx(c, "StopPointRef")), arr: tx(A, "TimetabledTime"), arrRt: tx(A, "EstimatedTime"), dep: tx(D, "TimetabledTime"), depRt: tx(D, "EstimatedTime"), q: e || q, q0: q, cx: tx(c, "NotServicedStop") === "true", occ, acc: ACC[tx(c, "NameSuffix", "Text")] || ""};
+}
+function service(s, sits) {
+  let line = tx(s, "PublishedServiceName", "Text"); if (!line || line === "empty") line = tx(s, "Mode", "ShortName", "Text");
+  const op = tx(s, "OperatorRef").replace(/^ojp:/, ""), opName = tx(s, "OperatorName", "Text");
+  return {id: tx(s, "JourneyRef"), day: tx(s, "OperatingDayRef"), line: line.replace(/^([A-Z]+)\s+(?=\d)/, "$1"), nr: tx(s, "TrainNumber") || tx(s, "PublishedJourneyNumber", "Text"), mode: tx(s, "PtMode"), op, opName, to: tx(s, "DestinationText", "Text"), from: tx(s, "OriginText", "Text"), cx: tx(s, "Cancelled") === "true",
+    info: all(s, "Attribute").map(a => tx(a, "UserText", "Text")).filter(Boolean),
+    sits: all(s, "SituationFullRef").map(r => sits[tx(r, "SituationNumber")]).filter(Boolean)};
+}
+function situation(p, plan) {
+  return {id: tx(p, "SituationNumber"), sum: de(p, "SummaryText"), text: de(p, "DescriptionText"), cons: de(p, "ConsequenceText"), dur: de(p, "DurationText"), plan: plan || tx(p, "Planned") === "true",
+    per: all(p, "ValidityPeriod").map(v => [Date.parse(tx(v, "StartTime")) || 0, Date.parse(tx(v, "EndTime")) || 9e15]),
+    stops: [...new Set([..."StopPlaceName PlaceName StopPointName".split(" ")].flatMap(n => all(p, n).map(x => x.textContent.trim())))].filter(Boolean), lines: [...new Set(all(p, "PublishedLineName").map(x => x.textContent.trim()))]};
+}
+const sitMap = d => Object.fromEntries(all(d, "PtSituation").map(p => { const s = situation(p); return [s.id, s]; }));
+function parseBoard(d) {
+  const S = sitMap(d);
+  return all(d, "StopEvent").map(e => { const kids = [...e.children], pick = n => kids.filter(k => k.localName === n).map(k => call(one(k, "CallAtStop")));
+    const prev = pick("PreviousCall"), here = pick("ThisCall"), next = pick("OnwardCall");
+    return {...service(one(e, "Service"), S), stops: [...prev, ...here, ...next], i: prev.length}; }).filter(j => j.stops[j.i]);
+}
+const mins = s => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/.exec(s || "") || []; return (m[1] || 0) * 1440 + (m[2] || 0) * 60 + +(m[3] || 0); };
+function parseTrips(d) {
+  const S = sitMap(d);
+  return all(d, "TripResult").map(r => { const T = one(r, "Trip");
+    return {start: tx(T, "StartTime"), end: tx(T, "EndTime"), min: mins(tx(T, "Duration")), legs: all(T, "Leg").map(L => { const t = one(L, "TimedLeg");
+      if (!t) return {walk: mins(tx(L, "Duration"))};
+      return {...service(one(t, "Service"), S), i: 0, leg: true, stops: ["LegBoard", "LegIntermediate", "LegAlight"].flatMap(n => all(t, n).map(call))}; })}; });
+}
+const board = async (st, when) => parseBoard(await ojp(`<OJPStopEventRequest>${ts}<Location><PlaceRef><siri:StopPointRef>${esc(st.id)}</siri:StopPointRef><Name><Text>${esc(st.name)}</Text></Name></PlaceRef><DepArrTime>${new Date(when).toISOString()}</DepArrTime></Location><Params><ModeFilter><Exclude>false</Exclude><PtMode>rail</PtMode></ModeFilter><NumberOfResults>25</NumberOfResults><StopEventType>departure</StopEventType><IncludePreviousCalls>true</IncludePreviousCalls><IncludeOnwardCalls>true</IncludeOnwardCalls><UseRealtimeData>explanatory</UseRealtimeData></Params></OJPStopEventRequest>`));
+const trips = async (a, b, when, arr) => { const t = `<DepArrTime>${new Date(when).toISOString()}</DepArrTime>`, pl = s => `<PlaceRef><StopPlaceRef>${esc(s.id)}</StopPlaceRef><Name><Text>${esc(s.name)}</Text></Name></PlaceRef>`;
+  return parseTrips(await ojp(`<OJPTripRequest>${ts}<Origin>${pl(a)}${arr ? "" : t}</Origin><Destination>${pl(b)}${arr ? t : ""}</Destination><Params><NumberOfResults>5</NumberOfResults><UseRealtimeData>explanatory</UseRealtimeData><IncludeIntermediateStops>true</IncludeIntermediateStops></Params></OJPTripRequest>`)); };
+const parsePlaces = d => all(d, "PlaceResult").map(p => ({id: tx(p, "StopPlaceRef"), name: tx(p, "StopPlaceName", "Text"), modes: all(p, "PtMode").map(m => m.textContent)})).filter(p => p.id);
+const places = async q => { const L = parsePlaces(await ojp(`<OJPLocationInformationRequest>${ts}<InitialInput><Name>${esc(q)}</Name></InitialInput><Restrictions><Type>stop</Type><NumberOfResults>12</NumberOfResults><IncludePtModes>true</IncludePtModes></Restrictions></OJPLocationInformationRequest>`)); const R = L.filter(p => p.modes.includes("rail")); return R.length ? R : L; };
+
+/* ---------- Beispiel: echte Daten vom 22.12.2026 ---------- */
+const dt = t => new Date(`2026-12-${t < "12" ? 23 : 22}T${t}:00+01:00`).toISOString();
+const dj = (line, nr, op, to, q, s) => ({id: "demo" + nr, day: "2026-12-22", line, nr, mode: "rail", op, opName: "", to, from: "", cx: false, info: [], sits: [], i: 0, stops: s.split(";").map((x, n, L) => { const [name, a, d, ar, dr] = x.split(","); return {name, id: "", arr: a ? dt(a) : "", arrRt: a ? dt(ar || a) : "", dep: d ? dt(d) : "", depRt: d ? dt(dr || d) : "", q: n ? "" : q, q0: n ? "" : q, cx: false, acc: "", occ: n < L.length - 1 ? {1: "manySeatsAvailable", 2: "manySeatsAvailable"} : {}}; })});
+const D_BOARD = () => [
+  dj("IC8", "837", "11", "Romanshorn", "1", "Weinfelden,,23:55;Amriswil,00:06,00:06;Romanshorn,00:12,,00:28"),
+  dj("S44", "23946", "65", "Konstanz", "1", "Weinfelden,,23:59;Kreuzlingen,00:19,00:20;Konstanz,00:23,"),
+  dj("S10", "12093", "65", "Romanshorn", "3", "Weinfelden,,00:00;Bürglen TG,00:03,00:03,,00:04;Sulgen,00:06,00:07;Erlen,00:10,00:10;Oberaach,00:13,00:13,,00:14;Amriswil,00:16,00:17;Romanshorn,00:23,"),
+  dj("S10", "12088", "65", "Wil SG", "4", "Weinfelden,,00:02;Bussnang,00:05,00:05,,00:06;Oppikon,00:07,00:07,00:08,00:08;Märwil,00:10,00:10,00:11,00:12;Tobel-Affeltrangen,00:15,00:15;Tägerschen,00:16,00:16,00:17,00:18;Bettwiesen,00:18,00:18,00:19,00:20;Bronschhofen AMP,00:21,00:21,00:22,00:22;Bronschhofen,00:22,00:22,00:23,00:24;Wil SG,00:27,")];
+const D_TRIP = () => [{start: dt("23:56"), end: dt("00:14"), min: 18, legs: [dj("S10", "12093", "65", "Romanshorn", "2", "Bussnang,,23:53,,23:56;Weinfelden,23:59,"), dj("S14", "23802", "65", "Konstanz", "1", "Weinfelden,,00:06;Kehlhof,00:11,00:11;Berg,00:14,")].map(l => ({...l, leg: true}))}];
+const T0 = Date.now(), now = () => isDemo() ? Date.parse("2026-12-22T22:57:30Z") + Date.now() - T0 : Date.now();
+
+/* ---------- Zustand ---------- */
+const START = [["Weinfelden",8506105],["Wil SG",8506206],["Romanshorn",8506121],["Kreuzlingen",8506131],["St. Gallen",8506302],["Winterthur",8506000],["Schaffhausen",8503424],["Rorschach",8506311],["Stein am Rhein",8506139],["Wattwil",8506200]].map(([name, id]) => ({name, id: String(id)}));
+const S = {st: get("st", START[0]), only: get("only", true), favs: get("favs", []), routes: get("routes", []), rec: get("rec", []), J: [], when: null, err: "", t: 0, cur: null, from: get("from", null), to: get("to", null), T: [], sxF: get("sxF", "area")};
+const opNr = () => String(get("opNr", "65"));
+const isT = j => (j.op === opNr() && j.mode !== "bus") || /thurbo/i.test(j.opName);
+const OPS = {11: "SBB", 33: "BLS", 82: "SOB"};
+const COL = {1:"#1d6fa5",2:"#a8323e",5:"#2f7a3d",7:"#0d7f86",9:"#7a4b9b",10:"#b3541e",12:"#546a1f",14:"#7a2f6b",29:"#36589e",36:"#8a5a12",41:"#256d5a",44:"#4a3f9a"};
+const color = l => /^S/.test(l) ? COL[/\d+/.exec(l)?.[0]] || "#3f5f66" : /^(IC|IR|EC|ICE|RJ|TGV|NJ|EN)/.test(l) ? "#b3231a" : "#33474c";
+const badge = l => `<span class="bdg" style="background:${color(l)}">${esc(l)}</span>`;
+const OCC = {empty: [0, "leer"], manySeatsAvailable: [1, "wenig besetzt"], fewSeatsAvailable: [2, "gut besetzt"], standingRoomOnly: [3, "stark besetzt"], full: [3, "voll"]};
+const occ = c => { const o = OCC[c.occ?.[2]]; return o ? `<span class="occ" role="img" aria-label="2. Klasse ${o[1]}">${[1,2,3].map(n => `<i class="${n <= o[0] ? "f" : ""}"></i>`).join("")}</span>` : ""; };
+const dly = (p, r) => { if (!r) return ""; const m = late(p, r); return m > 0 ? `<span class="red">+${m} min</span>` : m < 0 ? `<span class="ok">${m} min</span>` : `<span class="ok">pünktlich</span>`; };
+
+/* ---------- Abfahrten ---------- */
+const demoNote = '<div class="note"><b>Beispiel mit echten Zügen vom 22.12.2026.</b> Für Live-Daten braucht es deinen Schlüssel. <button data-go="set">Schlüssel eintragen</button></div>';
+function depRow(j, n) {
+  const c = j.stops[j.i], cx = j.cx || c.cx, via = j.stops.slice(j.i + 1, -1).map(s => s.name), ch = c.q0 && c.q && c.q !== c.q0, m = Math.round((new Date(c.depRt || c.dep) - now()) / 6e4);
+  const pick = via.length > 3 ? [via[0], via[via.length >> 1], via[via.length - 1]] : via;
+  return `<button class="dep ${cx ? "cx" : ""}" data-j="${n}"><span class="t">${hm(c.dep)}<span class="d">${cx ? "" : dly(c.dep, c.depRt)}</span></span>
+  <span><span class="meta">${badge(j.line)}${cx ? '<b class="red">fällt aus</b>' : m >= 0 && m < 60 ? `<span>${m ? `in ${m} min` : "jetzt"}</span>` : ""}${occ(c)}${j.sits.length ? `<span class="red" style="display:flex" role="img" aria-label="Meldung vorhanden"><svg class="ic" style="width:18px;height:18px"><use href="#i-warn"/></svg></span>` : ""}</span><span class="to">${esc(j.to)}</span><span class="via ell" style="display:block">${esc(pick.join(" · "))}</span></span>
+  ${c.q ? `<span class="gl ${ch ? "ch" : ""}"><small>Gleis</small>${esc(c.q)}</span>` : "<span></span>"}</button>`;
+}
+function drawBoard() {
+  $("stName").textContent = S.st.name; $("stSub").textContent = S.when ? "Abfahrt am " + FD.format(S.when) : "Abfahrt ab";
+  $("favBtn").classList.toggle("on", S.favs.some(f => f.id === S.st.id));
+  const seen = new Set([S.st.id]), quick = [...S.favs, ...S.rec, ...START].filter(s => !seen.has(s.id) && seen.add(s.id)).slice(0, 7);
+  $("depBar").innerHTML = `<button class="chip" id="onlyB" aria-pressed="${S.only}">Nur Thurbo</button><button class="chip" id="whenB" aria-pressed="${!!S.when}">${S.when ? "Zurück zu jetzt" : "Andere Zeit"}</button>` + (isDemo() ? "" : quick.map((s, i) => `<button class="chip" data-q="${i}">${esc(s.name)}</button>`).join(""));
+  $("depBar").querySelectorAll("[data-q]").forEach(b => b.onclick = () => pickSt(quick[b.dataset.q]));
+  $("onlyB").onclick = () => { set("only", S.only = !S.only); drawBoard(); };
+  $("whenB").onclick = () => S.when ? (S.when = null, load()) : whenSheet();
+  const T = S.J.filter(isT), none = S.only && S.J.length && !T.length, L = S.only && !none ? T : S.J;
+  $("depMsg").innerHTML = (isDemo() ? demoNote : "") + (S.err ? `<div class="note bad"><b>Keine neuen Daten.</b> ${esc(S.err)}</div>` : "") + (none ? '<div class="note">Hier ist kein Thurbo-Zug erkannt worden, darum siehst du alle Züge.</div>' : "");
+  $("depList").innerHTML = L.length ? L.map(j => depRow(j, S.J.indexOf(j))).join("") : S.busy ? '<div class="sk"></div>'.repeat(5) : S.err ? "" : '<p class="note">In dieser Zeit fährt hier kein Zug.</p>';
+  $("depList").querySelectorAll("[data-j]").forEach(b => b.onclick = () => openTrain(S.J[b.dataset.j]));
+  $("later").hidden = isDemo() || !S.J.length; $("upd").textContent = S.t && !isDemo() ? "Stand " + hm(S.t) : "";
+}
+let tok = 0;
+async function load(quiet) {
+  const my = ++tok, ck = "b_" + S.st.id;
+  if (isDemo()) { S.st = START[0]; S.J = D_BOARD(); S.err = ""; return drawBoard(); }
+  if (!quiet) { const c = S.when ? null : get(ck, null); S.J = c?.J || []; S.t = c?.t || 0; S.err = ""; S.busy = true; drawBoard(); }
+  try { const J = await board(S.st, S.when || Date.now()); if (my !== tok) return; S.J = J; S.t = Date.now(); S.err = "";
+    if (!S.when) { try { Object.keys(localStorage).filter(k => k.startsWith("tf_b_") && k !== "tf_" + ck).slice(4).forEach(k => localStorage.removeItem(k)); } catch (e) {} set(ck, {t: S.t, J}); }
+    if (S.cur && !S.cur.leg) { const n = J.find(j => j.id === S.cur.id && j.day === S.cur.day); if (n) { S.cur = n; drawPearl(); } }
+  } catch (e) { if (my !== tok) return; S.err = e.message; }
+  S.busy = false; drawBoard();
+}
+function pickSt(s) { S.st = s; S.when = null; set("st", s); S.rec = [s, ...S.rec.filter(r => r.id !== s.id)].slice(0, 6); set("rec", S.rec); closeSheet(); go("dep"); scrollTo(0, 0); load(); }
+$("later").onclick = async () => { const L = S.J.at(-1).stops[S.J.at(-1).i], b = $("later"); b.disabled = true; b.textContent = "Lädt…";
+  try { const more = await board(S.st, Date.parse(L.dep)), have = new Set(S.J.map(j => j.id + j.day)); const add = more.filter(j => !have.has(j.id + j.day)); S.J = [...S.J, ...add]; S.long = true; S.err = add.length ? "" : "Keine weiteren Züge gefunden."; } catch (e) { S.err = e.message; }
+  b.disabled = false; b.textContent = "Spätere Züge"; drawBoard(); };
+$("favBtn").onclick = () => { const on = S.favs.some(f => f.id === S.st.id); S.favs = on ? S.favs.filter(f => f.id !== S.st.id) : [...S.favs, S.st]; set("favs", S.favs); drawBoard(); };
+
+/* ---------- Blätter ---------- */
+let back = null;
+function sheet(title, html, sub = "") { if ($("sheet").hidden) back = document.activeElement; const e = $("sheet"); e.hidden = false; e.scrollTop = 0; document.body.style.overflow = "hidden";
+  e.innerHTML = `<div class="sh"><div class="w row"><div class="grow">${title}${sub}</div><button class="round" id="shX" aria-label="Schliessen">${ico("x")}</button></div></div><div class="w">${html}</div>`; $("shX").onclick = closeSheet; $("shX").focus({preventScroll: true}); }
+function closeSheet() { $("sheet").hidden = true; $("sheet").innerHTML = ""; S.cur = null; document.body.style.overflow = ""; back?.focus?.({preventScroll: true}); }
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+function whenSheet() { if (isDemo()) return go("set"); sheet("<h2>Andere Zeit</h2>", `<label class="l" for="wIn">Abfahrt ab</label><input class="field" id="wIn" type="datetime-local" value="${local(new Date())}"><button class="btn" id="wOk" style="margin-top:14px;width:100%">Anzeigen</button>`);
+  $("wOk").onclick = () => { const t = Date.parse($("wIn").value); if (!t) return; S.when = t; closeSheet(); load(); }; }
+function stationSheet(cb) {
+  const base = [...S.favs, ...S.rec, ...START].filter((s, i, a) => a.findIndex(x => x.id === s.id) === i);
+  sheet("<h2>Bahnhof wählen</h2>", `<input class="field" id="sIn" type="search" autocomplete="off" placeholder="Name oder Abkürzung, z. B. WF" aria-label="Bahnhof suchen" style="margin-block:16px 6px"><div id="sOut"></div>`);
+  const show = (L, msg = "") => { $("sOut").innerHTML = (msg ? `<p class="note">${esc(msg)}</p>` : "") + L.map((s, i) => `<button class="pick" data-i="${i}">${S.favs.some(f => f.id === s.id) ? ico("star") : ""}<span>${esc(s.name)}</span><code>${esc(abbr(s.name))}</code></button>`).join("");
+    $("sOut").querySelectorAll("[data-i]").forEach(b => b.onclick = () => cb({name: L[b.dataset.i].name, id: L[b.dataset.i].id})); };
+  show(isDemo() ? [] : base, isDemo() ? "Die Suche funktioniert, sobald dein Schlüssel eingetragen ist." : ""); let t, n = 0;
+  $("sIn").oninput = e => { clearTimeout(t); const v = e.target.value.trim(), my = ++n; if (isDemo()) return; if (v.length < 2) return show(base);
+    t = setTimeout(async () => { const k = DD.find(d => d.a === v.toUpperCase()); try { const L = await places(k ? k.n : v); if (my === n && $("sOut")) show(L, L.length ? "" : "Kein Bahnhof gefunden."); } catch (x) { if (my === n && $("sOut")) show([], x.message); } }, 300); };
+  $("sIn").focus();
+}
+$("stBtn").onclick = $("srchBtn").onclick = () => stationSheet(pickSt);
+
+/* ---------- Zugdetail ---------- */
+const tA = s => Date.parse(s.arrRt || s.arr || s.depRt || s.dep), tD = s => Date.parse(s.depRt || s.dep || s.arrRt || s.arr);
+function place(j) { const s = j.stops, n = now(); if (n < tD(s[0])) return {k: 0, f: 0, txt: j.leg || !j.i && s[0].dep && j.from && j.from !== s[0].name ? "" : "Noch nicht abgefahren"};
+  for (let k = 0; k < s.length - 1; k++) { if (n < tD(s[k])) return {k, f: 0, txt: "Hält in " + s[k].name}; const a = tA(s[k + 1]); if (n < a) return {k, f: (n - tD(s[k])) / Math.max(1, a - tD(s[k])), txt: `Unterwegs nach ${s[k + 1].name}`}; }
+  return {k: s.length - 1, f: 0, txt: "Angekommen"}; }
+function drawPearl() {
+  const j = S.cur, e = $("pearl"); if (!j || !e) return; const p = place(j);
+  e.innerHTML = j.stops.map((s, i) => { const t = s.dep || s.arr, r = s.dep ? s.depRt : s.arrRt, d = late(t, r), ch = s.q0 && s.q && s.q !== s.q0;
+    return `<li class="${i < p.k || (i === p.k && p.f) ? "done" : ""} ${i === j.i && !j.leg ? "here" : ""}"><span class="tm">${hm(t)}${r ? `<small class="${d > 0 ? "red" : "ok"}">${d > 0 ? "+" + d : d < 0 ? d : hm(r)}</small>` : ""}</span><span class="dot"></span><span class="nm">${s.cx ? `<s>${esc(s.name)}</s> <span class="red sm">Halt fällt aus</span>` : esc(s.name)}${s.acc && i === j.i ? `<small class="mute" style="display:block;font-weight:500">${s.acc}</small>` : ""}</span><span class="sm ${ch ? "red" : "mute"}">${s.q ? "Gl. " + esc(s.q) : ""}</span></li>`; }).join("") + (j.cx ? "" : `<div id="pos">${ico("train")}</div>`);
+  if ($("posT")) $("posT").textContent = j.cx ? "Dieser Zug fällt aus" : p.txt; movePos();
+}
+function movePos() { const j = S.cur, m = $("pos"); if (!j || !m) return; const p = place(j), L = $("pearl").querySelectorAll("li"); if (!L[p.k]) return; const a = L[p.k].offsetTop, b = L[p.k + 1]?.offsetTop ?? a; m.style.top = a + (b - a) * p.f + "px"; if (!j.cx && $("posT")) $("posT").textContent = p.txt; }
+const sitHtml = s => `<details class="sit"><summary><span class="${s.plan ? "mute" : "red"}">${ico(s.plan ? "tool" : "warn")}</span><span class="grow"><b>${esc((/^information$/i.test(s.sum) ? "" : s.sum) || (s.text.length > 110 ? s.text.slice(0, 105) + "…" : s.text) || s.sum || "Meldung ohne Text")}</b><span class="sm mute" style="display:block">${esc(s.dur || (s.plan ? "Geplant" : "Aktuelle Störung"))}</span></span></summary>${[s.text, s.cons].filter(Boolean).map(x => `<p>${esc(x)}</p>`).join("")}${s.stops.length ? `<p class="mute">Betroffen: ${esc(s.stops.slice(0, 12).join(", "))}${s.stops.length > 12 ? " und weitere" : ""}</p>` : ""}</details>`;
+function openTrain(j) {
+  const c = j.stops[j.i], O = {1: OCC[c.occ[1]], 2: OCC[c.occ[2]]};
+  sheet(`<div class="row" style="margin-bottom:6px"><span style="box-shadow:0 0 0 2px #fff;border-radius:6px;display:flex">${badge(j.line)}</span><span>${j.nr ? "Zug " + esc(j.nr) : ""}</span></div><h2>${esc(j.to)}</h2>`,
+  `<ol class="pearl" id="pearl" style="--lc:${color(j.line)}"></ol><h3 style="margin-top:22px">Wagenreihung</h3><div id="form" class="sm mute" style="margin-top:4px">Wird geladen…</div>
+  ${j.sits.length ? `<h3 style="margin-top:22px">Meldungen</h3>${j.sits.map(sitHtml).join("")}` : ""}
+  <h3 style="margin-top:22px">Angaben zum Zug</h3><p class="sm" style="margin-top:6px">Betreiber: ${isT(j) ? "Thurbo" : esc(j.opName || OPS[j.op] || "unbekannt")} (Nr. ${esc(j.op || "–")})${O[1] ? `<br>1. Klasse: ${O[1][1]}` : ""}${O[2] ? `<br>2. Klasse: ${O[2][1]}` : ""}${j.info.map(i => "<br>" + esc(i)).join("")}</p>`, '<p id="posT" style="margin-top:4px" role="status"></p>');
+  S.cur = j; drawPearl(); const h = $("pearl").querySelector(".here"); if (h && j.i > 4) $("sheet").scrollTop = h.offsetTop - 60;
+  formation(j).then(h => { if (S.cur?.id === j.id && $("form")) { $("form").className = ""; $("form").innerHTML = h; } }, e => { if (S.cur?.id === j.id && $("form")) $("form").textContent = e.message; });
+}
+
+/* ---------- Formation ---------- */
+const evu = j => isT(j) ? "THURBO" : ({11: "SBBP", 33: "BLSP", 82: "SOB"})[j.op] || "SBBP";
+const fc = new Map();
+async function formData(j) {
+  if (isDemo()) throw new Error("Im Beispiel nicht enthalten. Mit deinem Schlüssel siehst du hier Wagen, Klassen und Sektoren."); if (!j.nr) throw new Error("Für diesen Zug ist keine Zugnummer bekannt.");
+  const day = j.day || ymd(j.stops[0].dep), k = day + j.nr, c = fc.get(k); if (c && Date.now() - c.t < 6 * 36e5) return c.d;
+  const q = `evu=${evu(j)}&operationDate=${day}&trainNumber=${encodeURIComponent(j.nr)}`, w = worker(); let t;
+  try { if (w) { const r = await fetch(`${w}/?view=full&${q}`).catch(() => { throw new Error("Der Worker ist nicht erreichbar."); }); if (!r.ok) throw Object.assign(new Error("Der Worker meldet Fehler " + r.status + "."), {status: r.status}); t = await r.text(); } else t = await otd("/formation/v1/formations_full?" + q, "form", {headers: {Accept: "application/json"}}); }
+  catch (e) { throw e.status === 404 || e.status === 400 ? new Error("Für diesen Zug gibt es keine Wagenreihung.") : e; }
+  let d; try { d = JSON.parse(t); } catch (e) { throw new Error("Für diesen Zug gibt es keine Wagenreihung."); } fc.set(k, {t: Date.now(), d}); return d;
+}
+function parseShort(s) { const out = []; let sec = "", i = 0, tr = false;
+  while (i < s.length) { const c = s[i]; if (c === "@") { sec = s[i + 1]; i += 2; continue; } if (c === "[" || c === "]") { tr = c === "["; i++; continue; } if ("(), ".includes(c)) { i++; continue; }
+    let e = i; while (e < s.length && !",[]()@".includes(s[e])) e++; const m = /^([-<>=%]*)([^#]*)#?(.*)$/.exec(s.slice(i, e)); i = e; const [type, ord] = m[2].split(":"); if (tr && type) out.push({type, ord: +ord || 0, off: m[3].split(";").filter(Boolean), sec, shut: m[1].includes("-")}); }
+  return out; }
+function wagons(d, id, name) {
+  const F = d.formationsAtScheduledStops || [], sp = f => f.scheduledStop?.stopPoint || {}, f = F.find(x => String(sp(x).uic) === String(id)) || F.find(x => norm(sp(x).name) === norm(name)) || F[0];
+  const C = parseShort(f?.formationShort?.formationShortString || ""), V = (d.formations || []).flatMap(x => x.formationVehicles || []);
+  C.forEach(c => { const v = V.find(x => c.ord && +x.number === c.ord), n = String(v?.vehicleIdentifier?.parentEvn || v?.vehicleIdentifier?.evn || "").replace(/\D/g, ""); c.evn = n.length === 12 ? n.slice(5, 8) + " " + n.slice(8, 11) : ""; c.typ = String(v?.vehicleIdentifier?.typeCodeName || "").replace(/_\d+$/, ""); });
+  return {C, at: sp(f || {}).name || ""};
+}
+async function formation(j) { const c = j.stops[j.i], {C, at} = wagons(await formData(j), c.id, c.name); if (!C.length) throw new Error("Für diesen Zug gibt es keine Wagenreihung.");
+  const LB = {12: "1 | 2", LK: "Lok", D: "Gep.", WR: "Rest.", W1: "1 Rest.", W2: "2 Rest.", FA: "Fam.", F: "–", X: "–"}; let last = ""; const O = {VH: ["velo", "Veloplätze"], VR: ["velo", "Veloplätze mit Reservation"], BHP: ["wheel", "Rollstuhlplätze"]};
+  const units = [...new Set(C.map(x => [x.typ, x.evn].filter(Boolean).join(" ")).filter(Boolean))];
+  return `<div class="wag">${C.map(x => { const s = x.sec !== last ? x.sec : ""; last = x.sec; return `<div class="${/^(1|W1)$/.test(x.type) ? "k1" : x.type === "12" ? "k12" : ""} ${x.shut ? "shut" : ""}"><div class="sec">${esc(s)}</div><div class="box">${esc(LB[x.type] || x.type)}</div>${x.off.filter(o => O[o]).map(o => `<span role="img" aria-label="${O[o][1]}">${ico(O[o][0])}</span>`).join("")}${x.off.includes("NF") ? "<div>Niederflur</div>" : ""}${x.shut ? "<div>geschlossen</div>" : ""}</div>`; }).join("")}</div><p class="sm mute">Buchstaben zeigen den Sektor${at ? " in " + esc(at) : ""}. Gelb ist 1. Klasse.${units.length ? "<br>Fahrzeuge: " + esc(units.join(", ")) : ""}</p>`; }
+
+/* ---------- Verbindungen ---------- */
+function drawForm() { const b = (l, s) => `<span>${l}</span><b class="ell">${esc(s?.name || "Bahnhof wählen")}</b>`; const d = isDemo(); $("cFrom").innerHTML = b("Von", d ? {name: "Bussnang"} : S.from); $("cTo").innerHTML = b("Nach", d ? {name: "Berg"} : S.to);
+  $("cFavs").innerHTML = S.routes.map((r, i) => `<button class="chip" data-r="${i}">${esc(r[0].name)} – ${esc(r[1].name)}</button>`).join(""); $("cFavs").querySelectorAll("[data-r]").forEach(x => x.onclick = () => { [S.from, S.to] = S.routes[x.dataset.r]; drawForm(); search(); }); set("from", S.from); set("to", S.to); }
+$("cFrom").onclick = () => stationSheet(s => { S.from = s; closeSheet(); drawForm(); }); $("cTo").onclick = () => stationSheet(s => { S.to = s; closeSheet(); drawForm(); });
+$("cSwap").onclick = () => { [S.from, S.to] = [S.to, S.from]; drawForm(); };
+$("cFav").onclick = () => { if (!S.from || !S.to) return; const same = r => r[0].id === S.from.id && r[1].id === S.to.id; S.routes = S.routes.some(same) ? S.routes.filter(r => !same(r)) : [...S.routes, [S.from, S.to]]; set("routes", S.routes); drawForm(); };
+function drawTrips() { $("cOut").innerHTML = (isDemo() ? demoNote : "") + S.T.map((t, a) => { const P = t.legs.filter(l => l.stops); return `<div class="trip"><div class="row"><span class="big grow">${hm(t.start)} – ${hm(t.end)}</span><span class="sm mute">${t.min >= 60 ? Math.floor(t.min / 60) + " h " : ""}${t.min % 60} min<br>${P.length < 2 ? "direkt" : P.length - 1 + "× umsteigen"}</span></div>${t.legs.map((l, b) => { if (!l.stops) return `<div class="row sm mute" style="padding:6px 0">${ico("walk")}${l.walk} min Fussweg</div>`; const x = l.stops[0], y = l.stops.at(-1);
+    return `<button class="leg" data-l="${a}:${b}">${badge(l.line)}<b>${l.cx ? '<span class="red">fällt aus</span> ' : ""}Richtung ${esc(l.to)}</b><span class="r">${hm(x.dep)} ${late(x.dep, x.depRt) > 0 ? dly(x.dep, x.depRt) : ""} ${esc(x.name)}${x.q ? `, Gleis ${esc(x.q)}` : ""}${occ(x)}</span><span class="r">${hm(y.arr)} ${late(y.arr, y.arrRt) > 0 ? dly(y.arr, y.arrRt) : ""} ${esc(y.name)}${y.q ? `, Gleis ${esc(y.q)}` : ""}</span></button>`; }).join("")}</div>`; }).join("");
+  $("cOut").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { const [x, y] = b.dataset.l.split(":"); openTrain(S.T[x].legs[y]); }); }
+async function search() { if (isDemo()) { S.T = D_TRIP(); return drawTrips(); } if (!S.from || !S.to) return $("cOut").innerHTML = '<p class="note">Wähle zuerst beide Bahnhöfe.</p>';
+  $("cOut").innerHTML = '<div class="sk"></div>'.repeat(4); try { S.T = await trips(S.from, S.to, Date.parse($("cWhen").value) || Date.now(), $("cType").value === "arr"); S.T.length ? drawTrips() : $("cOut").innerHTML = '<p class="note">Keine Verbindung gefunden.</p>'; } catch (e) { $("cOut").innerHTML = `<p class="note bad">${esc(e.message)}</p>`; } }
+$("cGo").onclick = search;
+
+/* ---------- Störungen ---------- */
+const idb = () => new Promise((r, x) => { const q = indexedDB.open("tf", 1); q.onupgradeneeded = () => q.result.createObjectStore("k"); q.onsuccess = () => r(q.result); q.onerror = () => x(q.error); });
+const idbGet = async k => { try { const d = await idb(); return await new Promise(r => { const q = d.transaction("k").objectStore("k").get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch (e) { return null; } };
+const idbSet = async (k, v) => { try { (await idb()).transaction("k", "readwrite").objectStore("k").put(v, k); } catch (e) {} };
+const AREA = new Set(["TG", "SG", "SH", "AR", "AI"]);
+const parseSx = (t, plan) => all(xml(t), "PtSituationElement").map(p => situation(p, plan)).filter(s => s.per.some(p => p[1] > Date.now()) || !s.per.length);
+async function sxPart(k, path, ttl, plan) { const c = await idbGet(k); if (c && Date.now() - c.t < ttl) return c.L; try { const L = parseSx(await otd(path, "sx", {headers: {Accept: "application/xml"}}), plan); await idbSet(k, {t: Date.now(), L}); return L; } catch (e) { if (c) return c.L; throw e; } }
+async function drawSx(reload) {
+  $("sxBar").innerHTML = [["area", "Ostschweiz"], ["mine", "Meine Bahnhöfe"], ["all", "Ganze Schweiz"]].map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${S.sxF === k}">${l}</button>`).join(""); $("sxBar").querySelectorAll("button").forEach(b => b.onclick = () => { set("sxF", S.sxF = b.dataset.f); drawSx(); });
+  const o = $("sxOut"); if (!key("sx")) return o.innerHTML = '<div class="note">Aktuelle Meldungen siehst du, sobald dein Schlüssel eingetragen ist. <button data-go="set">Schlüssel eintragen</button></div>';
+  if (reload || !S.sx) { o.innerHTML = '<div class="sk"></div>'.repeat(4); const R = await Promise.allSettled([sxPart("un", "/la/siri-sx-unplanned", 3 * 6e4, false), sxPart("pl", "/la/siri-sx", 3 * 36e5, true)]); S.sxErr = [...new Set(R.filter(r => r.reason).map(r => r.reason.message))]; const seen = new Set(); S.sx = R.flatMap(r => r.value || []).filter(s => !seen.has(s.id) && seen.add(s.id)); }
+  const mine = new Set([S.st, ...S.favs, ...S.routes.flat()].map(s => norm(s.name))), ok = s => S.sxF === "all" || (S.sxF === "mine" ? s.stops.some(n => mine.has(norm(n))) : /thurbo/i.test(s.sum + s.text) || s.stops.some(n => AREA.has(byName.get(norm(n))?.k)));
+  const soon = Date.now() + 7 * 864e5, L = S.sx.filter(s => ok(s) && (!s.per.length || s.per.some(p => p[0] < soon && p[1] > Date.now()))), A = L.filter(s => !s.plan), B = L.filter(s => s.plan);
+  o.innerHTML = S.sxErr.map(e => `<p class="note bad">${esc(e)}</p>`).join("") + (A.length ? `<h3>Aktuell</h3>${A.slice(0, 60).map(sitHtml).join("")}` : S.sxErr.length ? "" : '<p class="note">Keine aktuelle Störung in dieser Auswahl.</p>') + (B.length ? `<h3 style="margin-top:22px">Geplant in den nächsten 7 Tagen</h3>${B.slice(0, 60).map(sitHtml).join("")}` : "");
+}
+
+/* ---------- Einstellungen ---------- */
+function drawSet() { $("keys").innerHTML = SERVICES.map(([k, l]) => `<label class="l" for="k-${k}">${l}</label><input class="field" id="k-${k}" type="password" autocomplete="off" value="${esc(KEYS[k] || "")}" placeholder="${!KEYS[k] && key(k) ? "Wird bereits verwendet" : "Schlüssel einfügen"}"><p class="tst" id="t-${k}" role="status"></p>`).join("");
+  $("keySrc").textContent = Object.values(shared).some(Boolean) ? "Schlüssel aus deinen anderen Apps auf dieser Adresse gefunden und übernommen." : ""; $("kWorker").value = worker(); $("opNr").value = opNr(); }
+const saveKeys = () => { KEYS = Object.fromEntries(SERVICES.map(([k]) => [k, $("k-" + k).value.trim()])); if (!set("keys", KEYS)) $("t-ojp").textContent = "Konnte auf diesem Gerät nicht speichern."; const w = $("kWorker").value.trim(); if (!w || /^https:\/\//.test(w)) set("worker", w); };
+$("kSave").onclick = () => { saveKeys(); S.sx = null; drawSet(); $("t-ojp").textContent = key("ojp") ? "Gespeichert." : "Noch kein Schlüssel eingetragen."; load(); drawForm(); $("cOut").innerHTML = ""; };
+$("kTest").onclick = async () => { saveKeys(); const run = async (k, f) => { const e = $("t-" + k); e.className = "tst mute"; e.textContent = "Wird geprüft…"; try { e.textContent = await f(); e.className = "tst ok"; } catch (x) { e.textContent = x.message; e.className = "tst red"; } };
+  await Promise.all([run("ojp", async () => { if (!key("ojp")) throw new Error("Schlüssel fehlt."); const J = await board(START[0], Date.now()); return `Funktioniert: ${J.length} Züge ab Weinfelden, davon ${J.filter(isT).length} als Thurbo erkannt.`; }),
+    run("sx", async () => `Funktioniert: ${parseSx(await otd("/la/siri-sx-unplanned", "sx", {headers: {Accept: "application/xml"}})).length} aktuelle Meldungen.`),
+    run("form", async () => { try { if (worker()) { const r = await fetch(worker() + "/health"); if (!r.ok) throw new Error("Der Worker meldet Fehler " + r.status + "."); } else await otd(`/formation/v1/formations_full?evu=THURBO&operationDate=${ymd(Date.now())}&trainNumber=1`, "form"); } catch (e) { if (e.status !== 404 && e.status !== 400) throw e; } return "Funktioniert: Der Dienst antwortet."; })]); };
+$("opNr").onchange = e => { set("opNr", e.target.value.replace(/\D/g, "") || "65"); drawSet(); drawBoard(); };
+const drawLogo = () => { const l = get("logo", ""); $("logo").hidden = !l; if (l) $("logo").src = l; $("brand").textContent = l ? "Fahrplan" : "Thurbo Fahrplan"; };
+$("logoIn").onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 4e5) return $("brand").textContent = "Logo zu gross (max. 400 KB)"; const r = new FileReader(); r.onload = () => { set("logo", r.result); drawLogo(); }; r.readAsDataURL(f); };
+$("logoDel").onclick = () => { set("logo", ""); $("logoIn").value = ""; drawLogo(); };
+
+/* ---------- Navigation und Start ---------- */
+const TABS = [["dep", "board", "Abfahrt"], ["con", "route", "Verbindung"], ["sx", "warn", "Störungen"], ["set", "set", "Einstellungen"]]; let tab = "dep";
+$("tabs").firstElementChild.innerHTML = TABS.map(([k, i, l]) => `<button data-go="${k}">${ico(i)}${l}</button>`).join("");
+function go(k) { tab = k; TABS.forEach(([x]) => { $("v-" + x).hidden = x !== k; $("tabs").querySelector(`[data-go=${x}]`).toggleAttribute("aria-current", false); }); $("tabs").querySelector(`[data-go=${k}]`).setAttribute("aria-current", "page"); $("hero").hidden = k !== "dep"; document.querySelector("main").style.paddingTop = k === "dep" ? "" : "env(safe-area-inset-top)"; scrollTo(0, 0);
+  if (k === "con") { $("cWhen").value ||= local(new Date(now())); if (!S.from) S.from = S.st; drawForm(); if (isDemo()) search(); } if (k === "sx") drawSx(true); if (k === "set") drawSet(); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+function tick() { $("clock").textContent = hm(now()); movePos(); }
+function scene() { const h = +new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Zurich", hour: "2-digit", hourCycle: "h23"}).format(now()), n = h < 6 || h >= 20, d = !n && (h < 8 || h >= 17); $("hero").classList.toggle("night", n); $("s1").setAttribute("stop-color", n ? "#0d2338" : d ? "#5b86ad" : "#6fbccd"); $("s2").setAttribute("stop-color", n ? "#3c5d7d" : d ? "#ffbf8a" : "#f5e6c4"); $("sun").setAttribute("fill", n ? "#f6efd2" : d ? "#ffe08a" : "#fff3cf"); document.querySelector(".scene").style.filter = ""; }
+$("trees").innerHTML = [[18,200],[48,196],[78,197],[318,199],[350,196],[382,195],[262,203]].map(([x, y]) => `<rect x="${x-1.5}" y="${y}" width="3" height="16" fill="#5a4230"/><circle cx="${x}" cy="${y-3}" r="11" fill="#3c7040"/><path d="M${x-11} ${y-3}a11 11 0 0 1 14-10.500a13 13 0 0 0-8 18a11 11 0 0 1-6-7.500Z" fill="#6ba557"/><circle cx="${x+4}" cy="${y+1}" r="2" fill="#d8392b"/><circle cx="${x-3}" cy="${y-7}" r="2" fill="#d8392b"/>`).join("");
+$("car").innerHTML = [0, 1, 2].map(i => { const x = i * 116, L = i === 0, R = i === 2; return `<path d="M${x + (L ? 20 : 1)} 192H${x + (R ? 95 : 114)}${R ? "c12 0 20 12 21 25" : "V217"}H${x + (L ? 0 : 1)}${L ? "c1-13 8-25 20-25" : "V192"}Z" fill="#f5f7f4"/><rect x="${x + (L ? 24 : 6)}" y="197" width="${L || R ? 84 : 104}" height="9" rx="2" fill="#17343b"/><rect x="${x + 52}" y="195" width="13" height="21" fill="#f3b63f"/><path d="M${x + 58.500} 196v19" stroke="#8a6413"/><rect x="${x + (L ? 2 : 1)}" y="212" width="112" height="5" fill="#0d7f86"/><circle cx="${x + 26}" cy="218" r="3.200" fill="#26383c"/><circle cx="${x + 90}" cy="218" r="3.200" fill="#26383c"/>`; }).join("");
+drawLogo(); scene(); drawBoard(); go("dep"); load(); tick(); setInterval(tick, 1000); setInterval(scene, 6e5);
+setInterval(() => { if (!document.hidden && tab === "dep" && !S.when && !S.long && !isDemo()) load(true); else if (tab === "dep") drawBoard(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && tab === "dep" && !S.when && !isDemo() && Date.now() - S.t > 25000) { S.long = false; load(true); } });
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+window.__t = {parseBoard, parseTrips, parsePlaces, parseSx, situation, wagons, parseShort, xml, S, openTrain, go};
+}
+</script>
+</body>
+</html>
